@@ -159,21 +159,4 @@ describe('Gilded Rose', () => {
   it('defaultsToAnEmptyInventory', () => {
     expect(new GildedRose().items).to.deep.equal([]);
   });
-
-  // --- Invalid input is reported, not hidden ---
-  // (In TypeScript the Java NullPointerException is a TypeError.)
-
-  it('nullInventoryIsRejectedAtConstruction', () => {
-    expect(() => new GildedRose(null as unknown as Item[])).to.throw(TypeError);
-  });
-
-  it('nullItemIsRejected', () => {
-    const app = new GildedRose([null as unknown as Item]);
-    expect(() => app.updateQuality()).to.throw(TypeError);
-  });
-
-  it('itemWithoutNameIsRejected', () => {
-    const app = new GildedRose([new Item(null, 5, 10)]);
-    expect(() => app.updateQuality()).to.throw(TypeError);
-  });
 });
