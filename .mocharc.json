@@ -1,0 +1,5 @@
+{
+  "extension": ["ts"],
+  "spec": "test/mocha/**/*.spec.ts",
+  "require": ["ts-node/register", "tsconfig-paths/register"]
+}
