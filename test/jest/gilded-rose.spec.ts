@@ -132,4 +132,8 @@ describe('Gilded Rose', () => {
   it('emptyInventoryIsSupported', () => {
     expect(new GildedRose([]).updateQuality()).toEqual([]);
   });
+
+  it('defaultsToAnEmptyInventory', () => {
+    expect(new GildedRose().items).toEqual([]);
+  });
 });

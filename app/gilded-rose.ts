@@ -1,3 +1,12 @@
+const AGED_BRIE = 'Aged Brie';
+const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+
+const MIN_QUALITY = 0;
+const MAX_QUALITY = 50;
+const BACKSTAGE_DOUBLE_INCREASE_THRESHOLD = 11;
+const BACKSTAGE_TRIPLE_INCREASE_THRESHOLD = 6;
+
 export class Item {
   name: string;
   sellIn: number;
@@ -18,52 +27,73 @@ export class GildedRose {
   }
 
   updateQuality() {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != 'Aged Brie' && this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-        if (this.items[i].quality > 0) {
-          if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-            this.items[i].quality = this.items[i].quality - 1
-          }
-        }
-      } else {
-        if (this.items[i].quality < 50) {
-          this.items[i].quality = this.items[i].quality + 1
-          if (this.items[i].name == 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].sellIn < 11) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-            if (this.items[i].sellIn < 6) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-          }
-        }
-      }
-      if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
-      }
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != 'Aged Brie') {
-          if (this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].quality > 0) {
-              if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-                this.items[i].quality = this.items[i].quality - 1
-              }
-            }
-          } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality
-          }
-        } else {
-          if (this.items[i].quality < 50) {
-            this.items[i].quality = this.items[i].quality + 1
-          }
-        }
-      }
+    for (const item of this.items) {
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item): void {
+    if (item.name === SULFURAS) {
+      return;
+    }
+
+    this.updateQualityForTheDay(item);
+    item.sellIn -= 1;
+
+    if (item.sellIn < 0) {
+      this.updateQualityOnceExpired(item);
+    }
+  }
+
+  private updateQualityForTheDay(item: Item): void {
+    switch (item.name) {
+      case AGED_BRIE:
+        this.increaseQuality(item);
+        break;
+      case BACKSTAGE_PASSES:
+        this.increaseBackstagePassesQuality(item);
+        break;
+      default:
+        this.decreaseQuality(item);
+    }
+  }
+
+  private updateQualityOnceExpired(item: Item): void {
+    switch (item.name) {
+      case AGED_BRIE:
+        this.increaseQuality(item);
+        break;
+      case BACKSTAGE_PASSES:
+        item.quality = MIN_QUALITY;
+        break;
+      default:
+        this.decreaseQuality(item);
+    }
+  }
+
+  private increaseBackstagePassesQuality(item: Item): void {
+    this.increaseQuality(item);
+
+    if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+
+    if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+      this.increaseQuality(item);
+    }
+  }
+
+  private increaseQuality(item: Item): void {
+    if (item.quality < MAX_QUALITY) {
+      item.quality += 1;
+    }
+  }
+
+  private decreaseQuality(item: Item): void {
+    if (item.quality > MIN_QUALITY) {
+      item.quality -= 1;
+    }
   }
 }
